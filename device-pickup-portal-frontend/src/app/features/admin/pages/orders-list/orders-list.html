@@ -1,0 +1,59 @@
+<div class="page-container">
+  <h2>Pickup Orders (Admin)</h2>
+
+  <div class="toolbar">
+    <label>Status Filter:</label>
+    <select [(ngModel)]="selectedStatusFilter" (change)="onStatusFilterChange()">
+      <option value="">All</option>
+      <option *ngFor="let s of statuses" [value]="s.value">
+        {{ s.label }}
+      </option>
+    </select>
+  </div>
+
+  <div *ngIf="loading">Loading orders...</div>
+  <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <table class="orders-table" *ngIf="!loading && orders.length > 0">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Pickup Date</th>
+        <th>Address</th>
+        <th>Status</th>
+        <th>Devices</th>
+        <th>Update Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let order of orders">
+        <td>{{ order.id }}</td>
+        <td>{{ order.customerName }}</td>
+        <td>{{ order.customerEmail }}</td>
+        <td>{{ order.pickupDate | date: 'mediumDate' }}</td>
+        <td>{{ order.pickupAddress }}</td>
+        <td>{{ getStatusLabel(order.status) }}</td>
+        <td>
+          <ul class="device-list">
+            <li *ngFor="let d of order.devices">
+              <strong>{{ d.deviceType }}</strong> - {{ d.brand }} {{ d.model }}
+            </li>
+          </ul>
+        </td>
+        <td>
+          <select [ngModel]="order.status" (ngModelChange)="updateStatus(order, $event)">
+            <option *ngFor="let s of statuses" [value]="s.value">
+              {{ s.label }}
+            </option>
+          </select>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && orders.length === 0">
+    No orders found.
+  </div>
+</div>
